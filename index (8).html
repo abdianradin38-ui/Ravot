@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RaBot OS v3.6 Control Center | رادین برد</title>
+  <style>
+    :root {
+      --bg: #080d18;
+      --panel: #111827;
+      --panel-2: #192336;
+      --border: #263449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, "Segoe UI", system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #12203b, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px;
+    }
+
+    .app { max-width: 1000px; margin: 0 auto; }
+
+    /* Header */
+    .header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #06101d;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand h1 { margin: 0; font-size: 18px; color: #fff; }
+    .brand small { color: var(--muted); font-size: 12px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+    }
+
+    .dot.connected {
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .conn-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent-dark);
+      transition: transform 0.08s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover { filter: brightness(1.1); }
+    button:active { transform: scale(0.97); }
+
+    .btn-green { background: #16a34a; }
+    .btn-red { background: #dc2626; }
+    .btn-amber { background: #d97706; }
+    .btn-purple { background: #7e22ce; }
+    .btn-ghost {
+      background: var(--panel-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+    .btn-ghost.active-tool {
+      border-color: var(--accent);
+      background: #0c2640;
+      color: var(--accent);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .tab-btn.active {
+      background: #0c2640;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 15px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="text"], input[type="number"] {
+      background: #0a101d;
+      color: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus { border-color: var(--accent); }
+    .grow { flex: 1; min-width: 160px; }
+
+    /* Canvas */
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 2 / 1;
+      border: 3px solid var(--accent);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.22);
+    }
+
+    #oledCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+      background-size: calc(100% / 16) calc(100% / 8);
+      transition: opacity 0.15s ease;
+    }
+
+    .grid-overlay.show { opacity: 1; }
+
+    /* Item Cards */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .item-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-align: right;
+      padding: 10px 11px;
+      border-radius: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item-btn:hover {
+      border-color: var(--accent);
+      background: #172842;
+    }
+
+    .item-btn .num {
+      font-size: 11px;
+      color: var(--accent);
+      font-family: monospace;
+    }
+
+    .item-btn .name {
+      font-size: 13px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .item-btn .fa-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* OLED Preview */
+    .oled-preview {
+      background: #000;
+      border: 2px solid #2b3a52;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: "Courier New", monospace;
+      margin-bottom: 10px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .oled-top {
+      color: #facc15;
+      font-size: 11px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .oled-body {
+      color: #38bdf8;
+      font-size: 15px;
+      min-height: 40px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .chip:hover { color: #fff; border-color: var(--accent); }
+
+    /* Hardware Grid */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+
+    .hw-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .hw-box .label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .hw-box .btn-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .hw-box button { padding: 7px 6px; font-size: 12px; }
+
+    /* Terminal Log */
+    .log-box {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      height: 175px;
+      overflow-y: auto;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      direction: ltr;
+      text-align: left;
+      color: #cbd5e1;
+    }
+
+    .log-ok { color: #4ade80; }
+    .log-err { color: #f87171; }
+    .log-tx { color: #38bdf8; }
+
+    @media (max-width: 700px) {
+      .tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <div class="logo-badge">RB</div>
+        <div>
+          <h1>RaBot OS v3.6 Control Center</h1>
+          <small>رادین برد • داشبورد کنترل BLE و نقاشی زنده OLED</small>
+        </div>
+      </div>
+
+      <div class="conn-actions">
+        <div class="status-pill">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">قطع است</span>
+        </div>
+        <label class="checkbox-label" title="اگر برد پیدا نشد تیک را بردار">
+          <input type="checkbox" id="filterRaBot" />
+          فقط RaBot
+        </label>
+        <button id="connectBtn" class="btn-green">اتصال بلوتوث</button>
+        <button id="disconnectBtn" class="btn-red" style="display:none;">قطع اتصال</button>
+      </div>
+    </div>
+
+    <!-- Quick Global Controls -->
+    <div class="card" style="padding: 12px 16px;">
+      <div class="row" style="justify-content: space-between;">
+        <div class="row">
+          <button onclick="sendCmd('CMD:MENU')" class="btn-amber">منوی اصلی</button>
+          <button onclick="sendCmd('SOUND:TOGGLE')" class="btn-ghost">قطع / وصل صدا</button>
+          <button onclick="syncTime()" class="btn-green">همگام‌سازی ساعت</button>
+          <button onclick="sendCmd('BLE:OFF')" class="btn-red">خاموش کردن بلوتوث برد</button>
+        </div>
+        <div style="font-family: monospace; font-size: 14px; color: var(--accent);" id="liveClock">--:--:--</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('tab-draw', this)">نقاشی زنده OLED</button>
+      <button class="tab-btn" onclick="openTab('tab-faces', this)">چهره‌ها (۱۳)</button>
+      <button class="tab-btn" onclick="openTab('tab-games', this)">بازی‌ها (۱۵)</button>
+      <button class="tab-btn" onclick="openTab('tab-fx', this)">گرافیک (۱۰)</button>
+      <button class="tab-btn" onclick="openTab('tab-quick', this)">متن و GPIO</button>
+      <button class="tab-btn" onclick="openTab('tab-tools', this)">ابزار و ترمینال</button>
+    </div>
+
+    <!-- TAB 1: LIVE OLED DRAWING -->
+    <div id="tab-draw" class="tab-panel active">
+      <div class="card">
+        <h2>
+          <span>بوم نقاشی زنده (128×64) — با موس یا انگشت بکش</span>
+          <button class="btn-ghost" style="padding:5px 10px; font-size:12px;" onclick="sendCmd('DRAW:OPEN')">باز کردن بوم روی برد</button>
+        </h2>
+
+        <div class="canvas-wrap">
+          <div class="canvas-frame">
+            <canvas id="oledCanvas" width="128" height="64"></canvas>
+            <div class="grid-overlay" id="gridOverlay"></div>
+          </div>
+
+          <div class="row" style="justify-content:center;">
+            <button id="penBtn" class="btn-ghost active-tool" onclick="setDrawMode(1)">قلم (سفید)</button>
+            <button id="eraserBtn" class="btn-ghost" onclick="setDrawMode(0)">پاک‌کن (سیاه)</button>
+            <button id="sz1Btn" class="btn-ghost active-tool" onclick="setBrushSize(1)">نازک ۱</button>
+            <button id="sz2Btn" class="btn-ghost" onclick="setBrushSize(2)">متوسط ۲</button>
+            <button id="sz3Btn" class="btn-ghost" onclick="setBrushSize(3)">ضخیم ۳</button>
+            <button id="gridBtn" class="btn-ghost" onclick="toggleGrid()">خط‌کش شبکه</button>
+            <button class="btn-purple" onclick="invertCanvas()">معکوس (Invert)</button>
+            <button class="btn-red" onclick="clearCanvas()">پاک کردن بوم</button>
+          </div>
+
+          <div class="chips">
+            <span class="chip" onclick="stampFrame()">کادر دور صفحه</span>
+            <span class="chip" onclick="stampSmiley()">طرح لبخند</span>
+            <span class="chip" onclick="stampHeart()">طرح قلب</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: FACES (13) -->
+    <div id="tab-faces" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span>حالت‌های چهره RaBot (۱۳ حالت زنده)</span>
+          <button class="btn-purple" style="padding:5px 10px; font-size:12px;" onclick="randomFace()">چهره تصادفی</button>
+        </h2>
+        <div class="items-grid" id="facesGrid"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: GAMES (15) -->
+    <div id="tab-games" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span>۱۵ بازی گرافیکی مستقل RadinOS v3.6</span>
+          <button class="btn-purple" style="padding:5px 10px; font-size:12px;" onclick="randomGame()">بازی تصادفی</button>
+        </h2>
+        <div class="row">
+          <input type="text" id="gameSearch" class="grow" placeholder="جستجو در بازی‌ها (مثلاً Snake, Tetris, Dino)..." oninput="renderGames()" />
+        </div>
+        <div class="items-grid" id="gamesGrid"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: GRAPHICS (10) -->
+    <div id="tab-fx" class="tab-panel">
+      <div class="card">
+        <h2>
+          <span>۱۰ طرح گرافیکی گلچین‌شده ۶۰ هرتز</span>
+          <div class="row">
+            <button class="btn-purple" style="padding:5px 10px; font-size:12px;" onclick="randomFx()">طرح تصادفی</button>
+            <button class="btn-green" id="slideshowBtn" style="padding:5px 10px; font-size:12px;" onclick="toggleSlideshow()">اسلایدشو خودکار</button>
+          </div>
+        </h2>
+        <div class="row">
+          <label style="font-size:12px; color:var(--muted);">
+            فاصله اسلایدشو (ثانیه):
+            <input type="number" id="slideSec" value="5" min="2" max="60" style="width:65px; padding:6px;" />
+          </label>
+        </div>
+        <div class="items-grid" id="fxGrid"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: TEXT & GPIO -->
+    <div id="tab-quick" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>
+            <span>ارسال متن روی OLED</span>
+            <span style="font-size:11px; color:var(--muted);" id="charCount">0 کاراکتر</span>
+          </h2>
+          <div class="oled-preview">
+            <div class="oled-top">
+              <span>RaBot [BLE Message]</span>
+              <span>128×64</span>
+            </div>
+            <div class="oled-body" id="oledPreviewText">Ready for text...</div>
+          </div>
+          <div class="row" style="margin-bottom:10px;">
+            <input type="text" id="msgInput" class="grow" dir="ltr" placeholder="متن انگلیسی (Enter برای ارسال)..." />
+            <button onclick="sendMessage()">ارسال</button>
+            <button onclick="sendCmd('CLEAR')" class="btn-red">پاک</button>
+          </div>
+          <div class="row" style="justify-content:space-between;">
+            <span style="font-size:12px; color:var(--muted);">اندازه فونت:</span>
+            <div class="row">
+              <button class="btn-ghost" onclick="sendCmd('CMD:FONT1')">فونت ۱</button>
+              <button class="btn-ghost" onclick="sendCmd('CMD:FONT2')">فونت ۲</button>
+            </div>
+          </div>
+          <div class="chips">
+            <span class="chip" onclick="quickMsg('RadinBoard')">RadinBoard</span>
+            <span class="chip" onclick="quickMsg('RaBot OS v3.6')">RaBot OS v3.6</span>
+            <span class="chip" onclick="quickMsg('HELLO!')">HELLO!</span>
+            <span class="chip" onclick="quickMsg('DO NOT DISTURB')">BUSY</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>کنترل سخت‌افزار برد (GPIO)</h2>
+          <div class="hw-grid">
+            <div class="hw-box">
+              <span class="label">چراغ قوه (OLED + LED)</span>
+              <div class="btn-pair">
+                <button class="btn-amber" onclick="sendCmd('TORCH:ON')">روشن</button>
+                <button class="btn-ghost" onclick="sendCmd('TORCH:OFF')">خاموش</button>
+              </div>
+            </div>
+            <div class="hw-box">
+              <span class="label">LED D4 (GPIO 12)</span>
+              <div class="btn-pair">
+                <button class="btn-green" onclick="sendCmd('LED4:ON')">روشن</button>
+                <button class="btn-ghost" onclick="sendCmd('LED4:OFF')">خاموش</button>
+              </div>
+            </div>
+            <div class="hw-box">
+              <span class="label">LED D5 (GPIO 13)</span>
+              <div class="btn-pair">
+                <button class="btn-green" onclick="sendCmd('LED5:ON')">روشن</button>
+                <button class="btn-ghost" onclick="sendCmd('LED5:OFF')">خاموش</button>
+              </div>
+            </div>
+            <div class="hw-box">
+              <span class="label">چشمک‌زن LEDها</span>
+              <div class="btn-pair">
+                <button class="btn-purple" onclick="toggleBlink(true)">شروع</button>
+                <button class="btn-ghost" onclick="toggleBlink(false)">توقف</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 6: TOOLS & TERMINAL -->
+    <div id="tab-tools" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h2>ابزارهای داخلی RaBot (۶ ابزار)</h2>
+          <div class="hw-grid">
+            <button class="btn-ghost" onclick="sendCmd('TOOL:0')">۱. ساعت دیجیتال</button>
+            <button class="btn-ghost" onclick="sendCmd('TOOL:1')">۲. کرنومتر</button>
+            <button class="btn-ghost" onclick="sendCmd('TOOL:2')">۳. تایمر معکوس</button>
+            <button class="btn-amber" onclick="sendCmd('TOOL:3')">۴. چراغ قوه</button>
+            <button class="btn-ghost" onclick="sendCmd('TOOL:4')">۵. شمارنده</button>
+            <button class="btn-ghost" onclick="sendCmd('TOOL:5')">۶. تراز گرافیکی</button>
+          </div>
+
+          <div style="margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.8;">
+            <strong>میانبرهای روی برد (RadinOS v3.6):</strong><br />
+            • خروج سریع از همه‌جا: نگه‌داشتن <code>OK</code> به مدت <b>۱.۵ ثانیه</b><br />
+            • خروج از Space Invaders و Asteroids: نگه‌داشتن همزمان <code>LEFT + RIGHT</code> (۰.۸ ثانیه)<br />
+            • پاک کردن بوم نقاشی روی برد: ضربه روی کلید <code>LEFT</code>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>ترمینال دستورات مستقیم (Raw BLE)</span>
+            <button class="btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="clearLog()">پاک کردن لاگ</button>
+          </h2>
+          <div class="row" style="margin-bottom:8px;">
+            <input type="text" id="rawCmdInput" class="grow" dir="ltr" placeholder="مثلاً FACE:4 یا GAME:2 یا FX:0" />
+            <button onclick="sendRaw()">ارسال</button>
+          </div>
+          <div class="log-box" id="logBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+    const RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+
+    let bleDevice = null;
+    let rxChar = null;
+    let isWriting = false;
+    let writeQueue = [];
+    let slideshowTimer = null;
+    let currentSlideFx = 0;
+    let blinkTimer = null;
+    let blinkState = false;
+
+    const FACES = [
+      { en: "Auto Alive", fa: "زنده خودکار" },
+      { en: "Curious", fa: "کنجکاو" },
+      { en: "Happy", fa: "خوشحال" },
+      { en: "Sad", fa: "ناراحت" },
+      { en: "Crying", fa: "گریه" },
+      { en: "Angry", fa: "عصبانی" },
+      { en: "Love", fa: "عاشق" },
+      { en: "Surprised", fa: "متعجب" },
+      { en: "Sleepy", fa: "خواب‌آلود" },
+      { en: "Wink", fa: "چشمک" },
+      { en: "Dizzy", fa: "گیج" },
+      { en: "Suspicious", fa: "مشکوک" },
+      { en: "Cool Shades", fa: "عینک دودی" }
+    ];
+
+    const GAMES = [
+      { en: "Snake", fa: "مار کلاسیک" },
+      { en: "Dino Run", fa: "دایناسور" },
+      { en: "Tetris", fa: "تتریس + سایه" },
+      { en: "Flappy Bird", fa: "فلپی برد" },
+      { en: "Space Invaders", fa: "مهاجمان فضایی" },
+      { en: "Breakout", fa: "آجرشکن" },
+      { en: "Pong AI", fa: "پونگ هوشمند" },
+      { en: "Car Racing", fa: "مسابقه ماشین" },
+      { en: "Maze Runner", fa: "هزارتو" },
+      { en: "Asteroids", fa: "آسترویدز ۳۶۰" },
+      { en: "2048 Mini", fa: "۲۰۴۸" },
+      { en: "Simon Says", fa: "حافظه صوتی" },
+      { en: "Whack-a-Mole", fa: "موش‌بزن" },
+      { en: "Meteor Dash", fa: "شهاب‌سنگ" },
+      { en: "Reaction Duel", fa: "تست واکنش" }
+    ];
+
+    const EFFECTS = [
+      { en: "3D Cube", fa: "مکعب سه‌بعدی" },
+      { en: "Radar Sweep", fa: "رادار" },
+      { en: "Audio EQ", fa: "اکولایزر" },
+      { en: "Fireworks", fa: "آتش‌بازی" },
+      { en: "DNA Helix", fa: "مارپیچ DNA" },
+      { en: "Ocean Waves", fa: "موج و قایق" },
+      { en: "Heartbeat", fa: "نوار قلب" },
+      { en: "Mandala Art", fa: "ماندالا" },
+      { en: "Constellation", fa: "شبکه ستاره‌ای" },
+      { en: "RadinBoard", fa: "نشان رادین برد" }
+    ];
+
+    // Live Clock
+    function updateClock() {
+      const d = new Date(), p = n => String(n).padStart(2, "0");
+      document.getElementById("liveClock").textContent = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Tabs
+    function openTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    // Logging
+    function log(msg, cls = "") {
+      const box = document.getElementById("logBox");
+      const div = document.createElement("div");
+      div.className = cls;
+      div.textContent = `[${new Date().toLocaleTimeString("en-GB")}] ${msg}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearLog() { document.getElementById("logBox").innerHTML = ""; }
+
+    function stopTimers() {
+      if (slideshowTimer) {
+        clearInterval(slideshowTimer);
+        slideshowTimer = null;
+        document.getElementById("slideshowBtn").textContent = "اسلایدشو خودکار";
+      }
+      if (blinkTimer) {
+        clearInterval(blinkTimer);
+        blinkTimer = null;
+      }
+    }
+
+    function setConnectedUI(ok, name = "") {
+      document.getElementById("statusDot").classList.toggle("connected", ok);
+      document.getElementById("statusText").textContent = ok ? ("متصل به " + (name || "RaBot")) : "قطع است";
+      document.getElementById("connectBtn").style.display = ok ? "none" : "inline-block";
+      document.getElementById("disconnectBtn").style.display = ok ? "inline-block" : "none";
+      if (!ok) stopTimers();
+    }
+
+    // BLE Connect
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      if (!navigator.bluetooth) {
+        alert("مرورگر شما از Web Bluetooth پشتیبانی نمی‌کند. با Google Chrome روی اندروید یا ویندوز باز کنید.");
+        return;
+      }
+      try {
+        document.getElementById("statusText").textContent = "در حال جستجو...";
+        const onlyRaBot = document.getElementById("filterRaBot").checked;
+        const options = onlyRaBot
+          ? { filters: [{ name: "RaBot" }], optionalServices: [SERVICE_UUID] }
+          : { acceptAllDevices: true, optionalServices: [SERVICE_UUID] };
+
+        bleDevice = await navigator.bluetooth.requestDevice(options);
+        bleDevice.addEventListener("gattserverdisconnected", () => {
+          rxChar = null;
+          setConnectedUI(false);
+          log("BLE Disconnected", "log-err");
+        });
+
+        const server = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        rxChar = await service.getCharacteristic(RX_CHAR_UUID);
+        setConnectedUI(true, bleDevice.name);
+        log("Connected to " + (bleDevice.name || "RaBot"), "log-ok");
+      } catch (e) {
+        setConnectedUI(false);
+        log("Connect error: " + e.message, "log-err");
+      }
+    });
+
+    document.getElementById("disconnectBtn").addEventListener("click", () => {
+      if (bleDevice && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
+      rxChar = null;
+      setConnectedUI(false);
+    });
+
+    // Safe Queued BLE Write
+    async function processQueue() {
+      if (isWriting || writeQueue.length === 0 || !rxChar) return;
+      isWriting = true;
+      const payload = writeQueue.shift();
+      try {
+        const data = new TextEncoder().encode(payload);
+        if (rxChar.properties && rxChar.properties.writeWithoutResponse) {
+          await rxChar.writeValueWithoutResponse(data);
+        } else {
+          await rxChar.writeValue(data);
+        }
+        if (!payload.startsWith("DRAW:L:")) log("TX -> " + payload, "log-tx");
+      } catch (e) {
+        log("TX Err: " + e.message, "log-err");
+      } finally {
+        isWriting = false;
+        if (writeQueue.length > 0) setTimeout(processQueue, 16);
+      }
+    }
+
+    function sendCmd(cmd, silent = false) {
+      if (!rxChar) {
+        if (!silent) alert("اول روی «اتصال بلوتوث» بزن و به RaBot وصل شو!");
+        return;
+      }
+      if (writeQueue.length > 45 && cmd.startsWith("DRAW:L:")) return;
+      writeQueue.push(cmd);
+      processQueue();
+    }
+
+    // Text & Raw
+    const msgInput = document.getElementById("msgInput");
+    msgInput.addEventListener("input", () => {
+      const val = msgInput.value;
+      document.getElementById("charCount").textContent = val.length + " کاراکتر";
+      document.getElementById("oledPreviewText").textContent = val || "Ready for text...";
+    });
+    msgInput.addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(); });
+
+    function sendMessage() {
+      const t = msgInput.value.trim();
+      if (t) sendCmd(t);
+    }
+
+    function quickMsg(txt) {
+      msgInput.value = txt;
+      document.getElementById("charCount").textContent = txt.length + " کاراکتر";
+      document.getElementById("oledPreviewText").textContent = txt;
+      sendCmd(txt);
+    }
+
+    function sendRaw() {
+      const inp = document.getElementById("rawCmdInput");
+      if (inp.value.trim()) { sendCmd(inp.value.trim()); inp.value = ""; }
+    }
+    document.getElementById("rawCmdInput").addEventListener("keydown", e => { if (e.key === "Enter") sendRaw(); });
+
+    function syncTime() {
+      const d = new Date(), p = n => String(n).padStart(2, "0");
+      sendCmd(`TIME:${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`);
+    }
+
+    function toggleBlink(start) {
+      if (blinkTimer) { clearInterval(blinkTimer); blinkTimer = null; }
+      if (!start) { sendCmd("LED4:OFF", true); sendCmd("LED5:OFF", true); return; }
+      if (!rxChar) { alert("اول به RaBot وصل شو!"); return; }
+      blinkTimer = setInterval(() => {
+        blinkState = !blinkState;
+        sendCmd(blinkState ? "LED4:ON" : "LED4:OFF", true);
+        sendCmd(blinkState ? "LED5:OFF" : "LED5:ON", true);
+      }, 450);
+    }
+
+    // Render Grids
+    function renderFaces() {
+      const g = document.getElementById("facesGrid");
+      g.innerHTML = "";
+      FACES.forEach((item, idx) => {
+        const b = document.createElement("button");
+        b.className = "item-btn";
+        b.innerHTML = `<span class="num">FACE #${idx + 1}</span><span class="name">${item.en}</span><span class="fa-sub">${item.fa}</span>`;
+        b.onclick = () => sendCmd(`FACE:${idx}`);
+        g.appendChild(b);
+      });
+    }
+
+    function renderGames() {
+      const q = document.getElementById("gameSearch").value.trim().toLowerCase();
+      const g = document.getElementById("gamesGrid");
+      g.innerHTML = "";
+      GAMES.forEach((item, idx) => {
+        if (q && !item.en.toLowerCase().includes(q) && !item.fa.includes(q) && !String(idx + 1).includes(q)) return;
+        const b = document.createElement("button");
+        b.className = "item-btn";
+        b.innerHTML = `<span class="num">GAME #${idx + 1}</span><span class="name">${item.en}</span><span class="fa-sub">${item.fa}</span>`;
+        b.onclick = () => sendCmd(`GAME:${idx}`);
+        g.appendChild(b);
+      });
+    }
+
+    function renderFx() {
+      const g = document.getElementById("fxGrid");
+      g.innerHTML = "";
+      EFFECTS.forEach((item, idx) => {
+        const b = document.createElement("button");
+        b.className = "item-btn";
+        b.innerHTML = `<span class="num">FX #${idx + 1}</span><span class="name">${item.en}</span><span class="fa-sub">${item.fa}</span>`;
+        b.onclick = () => sendCmd(`FX:${idx}`);
+        g.appendChild(b);
+      });
+    }
+
+    function randomFace() { sendCmd("FACE:" + Math.floor(Math.random() * FACES.length)); }
+    function randomGame() { sendCmd("GAME:" + Math.floor(Math.random() * GAMES.length)); }
+    function randomFx() { sendCmd("FX:" + Math.floor(Math.random() * EFFECTS.length)); }
+
+    function toggleSlideshow() {
+      const btn = document.getElementById("slideshowBtn");
+      if (slideshowTimer) {
+        clearInterval(slideshowTimer);
+        slideshowTimer = null;
+        btn.textContent = "اسلایدشو خودکار";
+        return;
+      }
+      if (!rxChar) { alert("اول به RaBot وصل شو!"); return; }
+      const sec = Math.max(2, parseInt(document.getElementById("slideSec").value, 10) || 5);
+      btn.textContent = "توقف اسلایدشو";
+      sendCmd(`FX:${currentSlideFx}`);
+      slideshowTimer = setInterval(() => {
+        currentSlideFx = (currentSlideFx + 1) % EFFECTS.length;
+        sendCmd(`FX:${currentSlideFx}`);
+      }, sec * 1000);
+    }
+
+    // ================= LIVE OLED 128x64 CANVAS =================
+    const canvas = document.getElementById("oledCanvas");
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, 128, 64);
+
+    let drawing = false, lastX = 0, lastY = 0;
+    let drawColor = 1;
+    let brushSize = 1;
+
+    function setDrawMode(col) {
+      drawColor = col;
+      document.getElementById("penBtn").classList.toggle("active-tool", col === 1);
+      document.getElementById("eraserBtn").classList.toggle("active-tool", col === 0);
+    }
+
+    function setBrushSize(sz) {
+      brushSize = sz;
+      [1, 2, 3].forEach(n => document.getElementById("sz" + n + "Btn").classList.toggle("active-tool", sz === n));
+    }
+
+    function toggleGrid() {
+      const g = document.getElementById("gridOverlay");
+      const on = g.classList.toggle("show");
+      document.getElementById("gridBtn").classList.toggle("active-tool", on);
+    }
+
+    function clearCanvas() {
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, 128, 64);
+      sendCmd("DRAW:CLEAR", true);
+    }
+
+    function invertCanvas() {
+      const img = ctx.getImageData(0, 0, 128, 64);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const isLit = img.data[i] > 50 || img.data[i + 2] > 50;
+        img.data[i] = isLit ? 0 : 56;
+        img.data[i + 1] = isLit ? 0 : 189;
+        img.data[i + 2] = isLit ? 0 : 248;
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      sendCmd("DRAW:INV", true);
+    }
+
+    function drawAndSendLine(x0, y0, x1, y1, col = 1, rad = 1) {
+      drawLocalLine(x0, y0, x1, y1, col, rad);
+      sendCmd(`DRAW:L:${x0},${y0},${x1},${y1},${col},${rad}`, true);
+    }
+
+    function stampFrame() {
+      drawAndSendLine(2, 2, 125, 2, 1, 1);
+      drawAndSendLine(125, 2, 125, 61, 1, 1);
+      drawAndSendLine(125, 61, 2, 61, 1, 1);
+      drawAndSendLine(2, 61, 2, 2, 1, 1);
+    }
+
+    function stampSmiley() {
+      drawAndSendLine(44, 22, 44, 28, 1, 2);
+      drawAndSendLine(84, 22, 84, 28, 1, 2);
+      drawAndSendLine(48, 42, 58, 48, 1, 2);
+      drawAndSendLine(58, 48, 70, 48, 1, 2);
+      drawAndSendLine(70, 48, 80, 42, 1, 2);
+    }
+
+    function stampHeart() {
+      drawAndSendLine(64, 24, 54, 16, 1, 2);
+      drawAndSendLine(54, 16, 44, 24, 1, 2);
+      drawAndSendLine(44, 24, 64, 48, 1, 2);
+      drawAndSendLine(64, 48, 84, 24, 1, 2);
+      drawAndSendLine(84, 24, 74, 16, 1, 2);
+      drawAndSendLine(74, 16, 64, 24, 1, 2);
+    }
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      const cy = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+      return {
+        x: Math.max(0, Math.min(127, Math.floor((cx / r.width) * 128))),
+        y: Math.max(0, Math.min(63, Math.floor((cy / r.height) * 64)))
+      };
+    }
+
+    function drawLocalLine(x0, y0, x1, y1, col, rad) {
+      ctx.fillStyle = col ? "#38bdf8" : "#000000";
+      let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+      let dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy;
+      while (true) {
+        if (rad <= 1) {
+          ctx.fillRect(x0, y0, 1, 1);
+        } else {
+          const r = rad - 1;
+          ctx.fillRect(x0 - r, y0 - r, r * 2 + 1, r * 2 + 1);
+        }
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+      }
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      const p = getPos(e);
+      lastX = p.x; lastY = p.y;
+      drawAndSendLine(p.x, p.y, p.x, p.y, drawColor, brushSize);
+    }
+
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      if (Math.abs(p.x - lastX) + Math.abs(p.y - lastY) < 1) return;
+      drawAndSendLine(lastX, lastY, p.x, p.y, drawColor, brushSize);
+      lastX = p.x; lastY = p.y;
+    }
+
+    function endDraw() { drawing = false; }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw);
+
+    // Init
+    renderFaces();
+    renderGames();
+    renderFx();
+    log("RaBot OS v3.6 Dashboard Ready. Open in Chrome & connect via BLE.", "log-ok");
+  </script>
+</body>
+</html>
