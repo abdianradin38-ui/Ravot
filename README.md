@@ -1,2 +1,0 @@
-# Ravot
-A perfect bot
